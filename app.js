@@ -17,6 +17,18 @@
   const order=[proIndex,...models.map((_,i)=>i).filter(i=>i!==proIndex)];
   const womenIndex=models.findIndex(m=>m.slug==='pro-7000-women');
   const isKit=i=>i===proIndex||i===womenIndex;
+  // The six original campaigns have multiple photos. The new range has one
+  // main image per model and is discoverable through the shelf, catalog and search.
+  const previews=[
+    {name:'Orbit X4',slug:'orbit-x4',group:1},
+    {name:'Glide X4',slug:'glide-x4',group:1},
+    {name:'Trim 546',slug:'trim-546',group:2},
+    {name:'Luma 517',slug:'luma-517',group:1},
+    {name:'Veil 7100',slug:'veil-7100',group:1},
+    {name:'AirFold 6',slug:'airfold-6',group:5}
+  ];
+  const previewOrder=previews.map(m=>models.push({...m,preview:true})-1);
+  const catalogOrder=[proIndex,womenIndex,...previewOrder,...order.filter(i=>!isKit(i))];
   const assetRoot=i=>'assets/'+models[i].slug+'/';
   const shapes = {
     down:'<path d="m6 9 6 6 6-6"/>',
@@ -52,12 +64,13 @@
 
   const detail = i => url('products/'+models[i].slug);
   const logo = () => `<a class="logo" href="${url()}" aria-label="EaseAura · ${t.home}"><img src="assets/easeaura.svg" width="158" height="38" alt="EaseAura"></a>`;
+  const flag = market => `<img class="country-flag" src="assets/flags/${market.toLowerCase()}.svg" alt="" width="23" height="16">`;
   function regionSelect(){
     const marketLabel=country==='GB'?'UK':country;
     const languageLabel=lang==='zh'?'中文':lang.toUpperCase();
     return `<div class="preferences">
       <button class="region-btn" data-open="regions" title="${t.region}" aria-label="${t.region} · ${countryName(country)}" aria-haspopup="dialog">
-        ${icon('globe',20)}<span>${marketLabel}</span>${icon('down',14)}
+        ${flag(country)}<span>${marketLabel}</span>${icon('down',14)}
       </button>
       <span class="preference-line" aria-hidden="true"></span>
       <button class="region-btn" data-open="languages" title="${t.language}" aria-label="${t.language} · ${window.languages[lang]}" aria-haspopup="dialog">
@@ -74,7 +87,7 @@
       const href=markets?url(path,lang,key):url(path,key,country);
       const market=window.amazonCatalog[key];
       const label=markets
-        ? `<span>${countryName(key)}<small>${market.host.slice(4)}</small></span><span>${market.currency}</span>`
+        ? `${flag(key)}<span>${countryName(key)}<small>${market.host.slice(4)}</small></span><span>${market.currency}</span>`
         : `<span lang="${key}">${window.languages[key]}</span><span>${key.toUpperCase()}</span>`;
       return `<a href="${href}" class="market" data-${markets?'country':'language'}="${key}" ${current?'aria-current="true"':''}>
         ${label}${current?icon('check',19):''}
@@ -83,7 +96,11 @@
     return `<p class="preference-hint">${markets?t.countryHint:t.languageHint}</p><div class="markets">${choices.join('')}</div>`;
   }
   const viewAll = () => `<a class="view-all" href="${url('products')}">${t.viewAll} ${icon('right',16)}</a>`;
-  const image = (i, style='') => i===proIndex
+  function previewArt(i) {
+    const m=models[i];
+    return `<span class="preview-art artwork-${m.slug}"><img src="assets/previews/${m.slug}.webp" alt="EaseAura ${m.name} · ${products[i].type}" decoding="async"></span>`;
+  }
+  const image = (i, style='') => models[i].preview ? previewArt(i) : i===proIndex
     ? `<span class="photo device-photo" role="img" aria-label="EaseAura ${models[i].name} · ${products[i].type}"></span>`
     : `<span class="photo p${i} ${style}" role="img" aria-label="EaseAura ${models[i].name} · ${products[i].type}"></span>`;
   const campaign = i => `<span role="img" aria-label="EaseAura ${models[i].name}" class="campaign c${i}"></span>`;
@@ -95,13 +112,43 @@
   }
   function amazon(i, placement='detail') {
     const offer=window.amazonOffer(country,models[i]);
-    const label=offer.direct?t.direct:t.buy;
+    const label=offer.direct?t.direct:t.searchAmazon;
     const site=offer.host.replace(/^www\./,'');
     const style=placement==='catalog'?'catalog-buy':placement==='hero'?'button outline':'button blue';
-    const button=`<a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="amazon-link ${style}" aria-label="${label} · ${site}">${amazonMark}${label}</a>`;
-    if(placement!=='detail')return button;
-    if(offer.direct)return button+`<button class="shop-region" data-open="regions" aria-haspopup="dialog" aria-label="${t.region} · ${site}">${icon('globe',16)}${site}${icon('down',14)}</button>`;
-    return button+`<small class="concept">${t.note}</small>`;
+    return `<a href="${offer.url}" target="_blank" rel="noopener noreferrer" class="amazon-link ${style}" aria-label="${label} · ${site}">${amazonMark}<span>${label}</span></a>`;
+  }
+  function directBuy(i) {
+    const checkout=window.storeCheckout(models[i].slug,country);
+    const mark='<img src="assets/mark.svg" width="24" height="24" alt="">';
+    if(checkout) {
+      const link=document.createElement('a');
+      link.href=checkout;
+      link.className='button store-buy';
+      link.innerHTML=mark+`<span>${t.store}</span>`;
+      return link.outerHTML;
+    }
+    return `<button type="button" class="button store-buy" disabled>
+      ${mark}<span>${t.store}<small>${t.out}</small></span></button>`;
+  }
+  function purchaseOptions(i){
+    const offer=window.amazonOffer(country,models[i]);
+    const hideAmazon=models[i].preview&&!offer.direct;
+    const domain=hideAmazon?countryName(country):offer.host.slice(4);
+    return `<div class="purchase-options" role="group" aria-label="${t.options}">
+      <div class="purchase-heading"><strong>${t.options}</strong>
+        <button class="shop-region" data-open="regions" aria-haspopup="dialog" aria-label="${t.region} · ${countryName(country)}${hideAmazon?'':' · '+domain}">
+          ${flag(country)}${domain}${icon('down',14)}
+        </button>
+      </div>
+      <div class="purchase-actions">${directBuy(i)}${hideAmazon?'':amazon(i)}</div>
+      ${hideAmazon||offer.direct?'':`<small class="concept">${t.note}</small>`}
+    </div>`;
+  }
+  function publication(i) {
+    const {site,pages}=window.storePublished;
+    const formatter=new Intl.DateTimeFormat(localeCode(),{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'});
+    const row=(type,date,label)=>date?`<div><dt>${label}</dt><dd><time data-${type}-published datetime="${date}">${formatter.format(new Date(date+'T00:00:00Z'))}</time></dd></div>`:'';
+    return `<dl class="publication">${row('site',site,t.site)}${row('page',pages[models[i].slug],t.page)}</dl>`;
   }
   function navigation(){
     const nav = ['technology','about','support'].map(k => `<a href="${url(k)}" ${page===k?'aria-current="page"':''}>${t[k]}</a>`).join('');
@@ -149,7 +196,7 @@
     </section>`;
   }
   function chooseSlide(i){
-    slide=(i+models.length)%models.length;
+    slide=(i+order.length)%order.length;
     find('.slides').innerHTML=slideContent();
     find('.hero').classList.toggle('dark',slide===2);
     all('[data-slide]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.slide)===slide));
@@ -164,8 +211,17 @@
       </div>
     </section>`;
   }
+  function previewShelf(omit=-1){
+    return `<section class="wrap preview-shelf">
+      <div class="section-head"><h2>${t.upcoming}</h2>${viewAll()}</div>
+      <div class="preview-list ${omit>=0?'more-previews':''}">
+        ${previewOrder.filter(i=>i!==omit).map(i=>`<a href="${detail(i)}">
+          ${previewArt(i)}<h3>${models[i].name}</h3><span>${products[i].type}</span></a>`).join('')}
+      </div>
+    </section>`;
+  }
   function home(){
-    return carousel()+categories()+`<div class="wrap stories">
+    return carousel()+categories()+previewShelf()+`<div class="wrap stories">
       ${['technology','about'].map((key,i)=>`<a href="${url(key)}" class="story-panel">
         <div class="story-picture ${i===0?'motor-picture':key}"></div>
         <div class="story-text"><span>${t[key]}</span><h2>${i===0?products[proIndex].motorName:copy.storyTitle}</h2><span class="text-link">${t.more}</span></div></a>`).join('')}
@@ -174,14 +230,15 @@
   function catalog(){
     return `<section class="wrap catalog inner">
       <h1>${t.all}</h1><div class="filters">${t.groups.map((label,i)=>`<button aria-pressed="${i===group}" data-filter="${i}">${label}</button>`).join('')}</div>
-      <div class="catalog-grid">${order.map(i=>`<article class="${isKit(i)?'listed-card':'concept-card'}" data-group="${models[i].group}" ${group!==0&&group!==models[i].group?'hidden':''}>
+      <div class="catalog-grid">${catalogOrder.map(i=>`<article class="${models[i].preview?'preview-card':isKit(i)?'listed-card':'concept-card'}" data-group="${models[i].group}" ${group!==0&&group!==models[i].group?'hidden':''}>
         <a class="catalog-image tone${i}" href="${detail(i)}">${image(i)}</a>
-        <div class="catalog-copy"><span>${products[i].category}${isKit(i)?'':' · '+products[proIndex].concept}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>${price(i)}
+        <div class="catalog-copy"><span>${models[i].preview?t.upcoming:products[i].category+(isKit(i)?'':' · '+products[proIndex].concept)}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>${price(i)}
         <div class="catalog-actions"><a class="text-link" href="${detail(i)}">${t.details}</a>${isKit(i)?amazon(i,'catalog'):''}</div></div></article>`).join('')}</div>
     </section>`;
   }
   const detailsRow=(title,body,open=false)=>`<details ${open?'open':''}><summary>${title}${icon('plus',20)}${icon('minus',20)}</summary><div class="answer">${body}</div></details>`;
   function galleryImage(i,type,thumb=false){
+    if(models[i].preview)return `<span class="gallery-art">${previewArt(i)}</span>`;
     if(isKit(i)){
       const label=products[i].images[type];
       const src=thumb?`thumb/${type}.webp`:`${type}.jpg`;
@@ -189,7 +246,30 @@
     }
     return `<span class="gallery-art g${type} ${type===1?'':'tone'+i}">${type===1?campaign(i):image(i)}</span>`;
   }
+  function previewPage(i){
+    const m=models[i],p=products[i];
+    return `<div class="wrap">
+      <nav class="crumbs"><a href="${url()}">${t.home}</a>${icon('right',13)}<a href="${url('products')}">${t.products}</a>${icon('right',13)}<span>${p.category}</span></nav>
+      <article class="product-main preview-product">
+        <section class="gallery" aria-label="${t.gallery}">
+          <button class="large-photo" data-open="zoom" aria-label="${t.gallery}">${galleryImage(i,0)}<span class="zoom-icon">${icon('zoom',23)}</span></button>
+          <small class="preview-note">${t.renderNote}</small>
+        </section>
+        <section class="product-info">
+          <p class="eyebrow">${t.upcoming} · ${p.type}</p>
+          <h1>EaseAura ${m.name}</h1>
+          ${price(i)}
+          <p class="description">${p.description}</p>
+          <ul class="features">${p.features.map(f=>`<li>${icon('check',18)}${f}</li>`).join('')}</ul>
+          ${purchaseOptions(i)}
+          <div class="disclosures">${detailsRow(t.specs,`<dl>${p.specs.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`,true)}</div>
+          ${publication(i)}
+        </section>
+      </article>
+    </div>${previewShelf(i)}`;
+  }
   function productPage(i){
+    if(models[i].preview)return previewPage(i);
     const m=models[i], p=products[i];
     const real=isKit(i);
     const labels=real?p.images:t.imageLabels;
@@ -216,16 +296,17 @@
           ${price(i)}
           <p class="description">${p.description}</p>
           <ul class="features">${p.features.map(([a])=>`<li>${icon('check',18)}${a}</li>`).join('')}</ul>
-          ${amazon(i)}
+          ${purchaseOptions(i)}
           ${Number.isFinite(offer.amount)?`<small class="price-note">${t.priceNote}</small>`:''}
           <div class="disclosures">
             ${detailsRow(t.specs,`<dl>${spec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`,true)}
             ${detailsRow(t.box,p.box)}${detailsRow(t.care,p.care)}
           </div>
+          ${publication(i)}
           ${real?`<button class="ap-jump" aria-controls="pro-features">${window.aplusCopy[lang].overview}</button>`:''}
         </section>
       </article>
-      ${real?window.proDetails.markup(window.aplusCopy[lang], p, t, icon, price(i)+amazon(i)):`<section class="highlights">
+      ${real?window.proDetails.markup(window.aplusCopy[lang], p, t, icon, price(i)+purchaseOptions(i)):`<section class="highlights">
         <div class="highlight-art">${campaign(i)}</div>
         <div class="highlight-copy"><h2>${t.highlights}</h2>
           ${p.features.map(([h,b])=>`<div><h3>${h}</h3><p>${b}</p></div>`).join('')}
@@ -286,10 +367,10 @@
   const simple = q=>q.trim().toLowerCase().normalize('NFD').replace(/\p{Diacritic}/gu,'').replace(/[^\p{Letter}\d]+/gu,'');
   function searchResults(value=''){
     const key=simple(value);
-    const results = order.map(i=>{
+    const results = catalogOrder.map(i=>{
       const p=products[i];
       const english=i===proIndex?window.proCopy.en:window.productCopy.en[i];
-      const extras=isKit(i)?[...models[i].aliases,p.searchTerms,english.searchTerms,english.name||models[i].name,
+      const extras=models[i].preview?[t.upcoming,...p.specs.flat()]:isKit(i)?[...models[i].aliases,p.searchTerms,english.searchTerms,english.name||models[i].name,
         english.category,window.amazonOffer(country,models[i]).asin]:[english.category,t.colors[i]];
       const source=['EaseAura',models[i].name,p.category,p.type,p.description, ...p.features.flat(),...extras,t.groups[models[i].group]];
       if(!source.some(v=>simple(v).includes(key))&&!simple('EaseAura '+models[i].name).includes(key))return '';
@@ -327,7 +408,7 @@
     }else if(type==='search'){
       body=`<div class="searchbox">${icon('search')}<input type="search" aria-label="${t.placeholder}" placeholder="${t.placeholder}" autocomplete="off" autofocus></div><div id="results" aria-live="polite"></div>`;
     }else{
-      const n=Number(find('[data-photo][aria-pressed=true]').dataset.photo);
+      const n=models[selected].preview?0:Number(find('[data-photo][aria-pressed=true]').dataset.photo);
       body=`<div class="zoom-frame">${galleryImage(selected,n)}</div>`;
       if(isKit(selected)){
         const captions=products[selected].images;
@@ -353,10 +434,13 @@
     try{localStorage.setItem('easeaura-region',localeCode())}catch{}
     const pro=window.proCopy[lang];
     models[womenIndex].name=window.womenCopy[lang].name;
-    t={...window.locales[lang],groups:[...window.locales[lang].groups,pro.category]};
+    t={...window.locales[lang],...window.shopCopy[lang],groups:[...window.locales[lang].groups,pro.category,window.shopCopy[lang].styling]};
     copy={...window.brandCopy[lang],faq:window.brandCopy[lang].faq.map(row=>[...row])};
     copy.faq[0][1]=pro.faq;
+    copy.faq.unshift(t.faqStore);
     products=[...window.productCopy[lang].map(p=>({...p})),{...pro,features:[...pro.features,[pro.motorName,pro.motorDescription]]}];
+    const upcoming=[...window.previewMen[lang],...window.previewWomen[lang]];
+    products.push(...upcoming.map((p,j)=>({...p,category:t.groups[previews[j].group]})));
     products[womenIndex].photoNav=pro.photoNav;
     products[womenIndex].story=window.womenStory[lang];
     if(country==='GB'&&lang==='en')products[3].description=products[3].description.replace('shape bangs','shape a fringe');
