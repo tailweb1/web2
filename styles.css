@@ -54,7 +54,6 @@ img,svg{display:block;flex-shrink:0}
 .photo,.campaign,.story-picture{display:block;background-repeat:no-repeat}
 .photo{aspect-ratio:1;width:100%;background-color:#f4f5f7;background-image:url(assets/studio.webp);background-size:300% 200%}
 .p0{background-position:0 0}
-.p1{background-position:50% 0}
 .p2{background-position:100% 0}
 .p3{background-position:0 100%}
 .p4{background-position:50% 100%;clip-path:inset(0 2% 0 0)}
@@ -65,7 +64,6 @@ img,svg{display:block;flex-shrink:0}
 .tone4{background-color:#e0f2ed}
 .campaign{height:100%;width:100%;background-image:url(assets/campaign.webp);background-size:201% 201%}
 .c0{background-image:url(assets/arc.webp);background-size:cover;background-position:100% 50%}
-.c1{background-position:0 0}
 .c2{background-position:100% 0}
 .c3{background-position:0 100%}
 .c4{background-position:100% 100%}
@@ -75,7 +73,7 @@ img,svg{display:block;flex-shrink:0}
 .hero{height:clamp(440px,38.5vw,820px);position:relative;isolation:isolate;overflow:hidden;background:#dceeff;touch-action:pan-y pinch-zoom}
 .slides,.slide,.hero-media{position:absolute;inset:0}
 .slide{display:flex;align-items:center;overflow:hidden;background:var(--surface,#dceeff)}
-.s1{--surface:#fae5e7}
+.s1{--surface:#f8e9dd}
 .s2{--surface:#050b1a;color:white}
 .s3{--surface:#ede7fe}
 .s4{--surface:#d2eee9}
@@ -438,10 +436,10 @@ dialog.pro-zoom{width:min(96vw,1050px);max-height:96dvh;padding:12px 20px}
  .pro-gallery .thumbs button{flex-basis:56px}
  .pro-gallery .large-photo{max-height:none}
  .product-main:has(.pro-gallery){gap:4%}
- .hero .s5 .actions{flex-wrap:wrap;max-width:48vw}
+ .hero :is(.s1,.s5) .actions{flex-wrap:wrap;max-width:48vw}
 }
 @media(max-width:700px){
- .hero .s5 .actions{max-width:none}
+ .hero :is(.s1,.s5) .actions{max-width:none}
  .s5 .campaign{background-position:95% center}
  .s5 .hero-media{mask-image:linear-gradient(to top,#000 94%,#0008 97%,transparent)}
  .product-main:has(.pro-gallery){grid-template-columns:1fr;gap:24px}
@@ -455,15 +453,15 @@ dialog.pro-zoom{width:min(96vw,1050px);max-height:96dvh;padding:12px 20px}
  .pro-zoom .modal-head h2{font-size:1.07rem}
  .product-info .amazon-link{white-space:normal;padding:12px 18px}
  .catalog-buy{font-size:.875rem}
- .hero .s5 .actions .button{font-size:.86rem;padding-inline:14px}
+ .hero :is(.s1,.s5) .actions .button{font-size:.86rem;padding-inline:14px}
 }
 @media(max-width:390px){
- .hero .s5 .actions .button{font-size:.83rem;padding-inline:11px}
- .hero .s5 .actions{gap:7px}
- .hero .s5 .actions .amazon{display:none}
+ .hero :is(.s1,.s5) .actions .button{font-size:.83rem;padding-inline:11px}
+ .hero :is(.s1,.s5) .actions{gap:7px}
+ .hero :is(.s1,.s5) .actions .amazon{display:none}
 }
 @media(max-width:350px){
- .hero .s5 .actions .button{font-size:.8125rem;padding-inline:8px}
+ .hero :is(.s1,.s5) .actions .button{font-size:.8125rem;padding-inline:8px}
  .s5 .campaign{background-position:92% center}
 }
 
@@ -509,4 +507,27 @@ dialog.pro-zoom{width:min(96vw,1050px);max-height:96dvh;padding:12px 20px}
   .story-panel .motor-picture{min-height:235px}
   .story-panel .motor-picture::before{top:32%}
   .story-panel:has(.motor-picture) h2{font-size:1.35rem;margin-bottom:10px}
+}
+
+/* PRO Series 7000 for Women · main product and stand in the supplied packshot */
+.photo.p1{position:relative;background:#f9eee9;isolation:isolate}
+.cat-art .photo.p1,.catalog-image .photo.p1{background:white;filter:none}
+.photo.p1::before{
+ content:"";position:absolute;inset:3%;background:url(assets/pro-7000-women/0.jpg) center/contain no-repeat;
+ clip-path:polygon(51% 1%,71% 1%,71% 59%,78% 66%,80% 92%,74% 96%,48% 96%,42% 92%,44% 68%,51% 59%);
+ transform:translateX(-11%) rotate(13deg);transform-origin:61% 50%;mix-blend-mode:multiply
+}
+.s1 .hero-media,.head-shot:has(.c1){container-type:size}
+.campaign.c1{
+ background-image:url(assets/pro-7000-women/aplus/1.jpg);
+ background-size:187% auto;background-size:max(187%,244cqh) auto;background-position:right 81%
+}
+.head-shot .c1{background-position:94% center}
+.product-info h1.women-title{font-size:clamp(1.92rem,3vw,3.65rem);text-wrap:balance}
+@media(max-width:700px){
+ .slide.s1 .hero-copy{padding-inline:8px}
+ .slide.s1 .model-name{font-size:clamp(.85rem,3.9vw,1rem)}
+ .slide.s1:not([data-lang=en]):not([data-lang=zh]) h1{font-size:clamp(1.8rem,8.2vw,2.9rem)}
+ .slide.s1 .hero-media{mask-image:linear-gradient(to top,#000 92%,transparent)}
+ .product-info h1.women-title{font-size:clamp(1.8rem,7.8vw,2.2rem)}
 }

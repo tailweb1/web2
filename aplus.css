@@ -168,3 +168,35 @@
   .ap-tools { margin-top:3px }
   .ap-frame { max-height:calc(96dvh - 96px) }
 }
+
+/* Women's kit · the original art remains available through the full-size viewer. */
+.ap-women .ap-banner { color:#35231f; background:linear-gradient(100deg,#fcf1e9,#f1ddce) }
+.ap-women .ap-banner-text>span,.ap-women .shop-region { color:#814535 }
+.ap-women .ap-banner-text p { color:#614b41 }
+.ap-women .ap-art { background-color:#f6e6dc }
+.ap-women .ap-banner .ap-art { background:none }
+.ap-kit .ap-art { margin:0 }
+.ap-kit img { width:100%; height:auto }
+.ap-women .ap-tabs { grid-template-columns:repeat(5,minmax(0,1fr)); width:min(100%,900px) }
+.ap-women .ap-tabs button:is([aria-selected=true],:hover) { color:#954b34 }
+.ap-women .ap-panel { background:#faf3ef }
+.ap-women .ap-tips .ap-art { aspect-ratio:2 }
+.ap-travel { text-align:center }
+.ap-travel p { max-width:72ch; margin:14px auto 26px }
+.ap-travel .ap-art { background:none }
+.ap-scenes { display:grid; gap:var(--gap); grid-template-columns:repeat(4,minmax(0,1fr)) }
+.ap-scenes .ap-crop { border-radius:var(--radius); background:#faf3ef }
+.ap-women .ap-end .ap-banner-text { padding-block:7% }
+.ap-women .ap-end h2 { margin-bottom:0 }
+.ap-women .ap-end p { margin:14px 0 24px; font-size:clamp(.96rem,1.1vw,1.28rem) }
+.ap-women .ap-end .shop-region:hover { color:#562d23 }
+@media(max-width:700px) {
+  .ap-women .ap-end .ap-banner-text { padding-top:6px }
+  .ap-women .ap-tabs { display:flex; flex-wrap:wrap; justify-content:center; gap:6px }
+  .ap-women .ap-tabs button {
+    background:#faf3ef; padding:10px 13px; border:1px solid transparent;
+    min-height:42px; line-height:1.3; border-radius:24px
+  }
+  .ap-women .ap-tabs button[aria-selected=true] { background:#814535; color:white }
+  .ap-scenes { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px }
+}

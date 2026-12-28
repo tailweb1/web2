@@ -7,7 +7,7 @@
   const modal = find('#modal');
   const models = [
     {name:'Arc Pro',slug:'arc-pro',minutes:90,wet:true,group:1,color:'#40404a'},
-    {name:'Silk S1',slug:'silk-s1',minutes:70,wet:true,group:1,color:'#ebc0bb'},
+    {slug:'pro-7000-women',minutes:90,wet:true,group:1,color:'#edc3b4',aliases:['PRO 7000 Women','PRO Series 7000 Women','PRO 7000 5-in-1','PRO Series 7000 5-in-1','Silk S1']},
     {name:'Edge C1',slug:'edge-c1',minutes:150,wet:false,group:2,color:'#17253c'},
     {name:'AirCut H1',slug:'aircut-h1',minutes:90,wet:false,group:2,color:'#c8c0e2'},
     {name:'Bare B1',slug:'bare-b1',minutes:60,wet:true,group:3,color:'#aed9cb'},
@@ -15,7 +15,9 @@
   ];
   const proIndex=models.findIndex(m=>m.slug==='pro-7000');
   const order=[proIndex,...models.map((_,i)=>i).filter(i=>i!==proIndex)];
-  const assetRoot='assets/pro-7000/';
+  const womenIndex=models.findIndex(m=>m.slug==='pro-7000-women');
+  const isKit=i=>i===proIndex||i===womenIndex;
+  const assetRoot=i=>'assets/'+models[i].slug+'/';
   const shapes = {
     down:'<path d="m6 9 6 6 6-6"/>',
     right:'<path d="m9 5.5 6.5 6.5L9 18.5"/>',
@@ -78,11 +80,11 @@
     </div>`;
   }
   function slideContent() {
-    const headline = (slide===proIndex?products[slide].headline:t.headlines[slide]).split('|');
+    const headline = (isKit(slide)?products[slide].headline:t.headlines[slide]).split('|');
     return `<div class="slide s${slide}" data-lang="${lang}">
       <div class="hero-media">${campaign(slide)}</div>
       <div class="hero-copy">
-        <a class="model-name" href="${detail(slide)}">EaseAura ${models[slide].name}${slide===proIndex?'':`<span class="concept-flag">${products[proIndex].concept}</span>`}</a>
+        <a class="model-name" href="${detail(slide)}">EaseAura ${models[slide].name}${isKit(slide)?'':`<span class="concept-flag">${products[proIndex].concept}</span>`}</a>
         <h1>${headline[0]}<br>${headline[1]}</h1>
         <div class="actions"><a class="button blue" href="${detail(slide)}">${t.more}</a>${amazon(slide,'hero')}</div>
       </div>
@@ -122,27 +124,31 @@
   function catalog(){
     return `<section class="wrap catalog inner">
       <h1>${t.all}</h1><div class="filters">${t.groups.map((label,i)=>`<button aria-pressed="${i===group}" data-filter="${i}">${label}</button>`).join('')}</div>
-      <div class="catalog-grid">${order.map(i=>`<article class="${i===proIndex?'listed-card':'concept-card'}" data-group="${models[i].group}" ${group!==0&&group!==models[i].group?'hidden':''}>
+      <div class="catalog-grid">${order.map(i=>`<article class="${isKit(i)?'listed-card':'concept-card'}" data-group="${models[i].group}" ${group!==0&&group!==models[i].group?'hidden':''}>
         <a class="catalog-image tone${i}" href="${detail(i)}">${image(i)}</a>
-        <div class="catalog-copy"><span>${products[i].category}${i===proIndex?'':' · '+products[proIndex].concept}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>
-        <div class="catalog-actions"><a class="text-link" href="${detail(i)}">${t.details}</a>${i===proIndex?amazon(i,'catalog'):''}</div></div></article>`).join('')}</div>
+        <div class="catalog-copy"><span>${products[i].category}${isKit(i)?'':' · '+products[proIndex].concept}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>
+        <div class="catalog-actions"><a class="text-link" href="${detail(i)}">${t.details}</a>${isKit(i)?amazon(i,'catalog'):''}</div></div></article>`).join('')}</div>
     </section>`;
   }
   const detailsRow=(title,body,open=false)=>`<details ${open?'open':''}><summary>${title}${icon('plus',20)}${icon('minus',20)}</summary><div class="answer">${body}</div></details>`;
   function galleryImage(i,type,thumb=false){
-    if(i===proIndex){
+    if(isKit(i)){
       const label=products[i].images[type];
       const src=thumb?`thumb/${type}.webp`:`${type}.jpg`;
-      return `<span class="gallery-art actual-art"><img src="${assetRoot}${src}" alt="${thumb?'':'EaseAura PRO Series 7000 · '+label}" decoding="async"></span>`;
+      return `<span class="gallery-art actual-art"><img src="${assetRoot(i)}${src}" alt="${thumb?'':'EaseAura '+models[i].name+' · '+label}" decoding="async"></span>`;
     }
     return `<span class="gallery-art g${type} ${type===1?'':'tone'+i}">${type===1?campaign(i):image(i)}</span>`;
   }
   function productPage(i){
     const m=models[i], p=products[i];
-    const real=i===proIndex;
+    const real=isKit(i);
     const labels=real?p.images:t.imageLabels;
     const offer=window.amazonOffer(region[1],m);
-    const spec = real ? [
+    const spec = i===womenIndex ? [
+      [t.time,p.runtime],[t.charging,'USB-C'],[t.use,t.wet+' · IPX7'],
+      [t.finish,`<span class="swatch" style="background:${m.color}"></span>${p.color}`],
+      ...(offer.direct?[['ASIN',offer.asin]]:[])
+    ] : i===proIndex ? [
       [t.time,p.runtime], [t.charging,'USB-C · 2 h'], [p.motorName,p.motor],
       [p.images[5],'IPX7'],...(offer.direct?[['ASIN',offer.asin]]:[])
     ] : [[t.time, m.minutes+' '+t.minutes],[t.use, m.wet?t.wet:t.dry],[t.charging,'USB-C'],[t.finish,`<span class="swatch" style="background:${m.color}"></span>${t.colors[i]}`]];
@@ -156,7 +162,7 @@
         </section>
         <section class="product-info">
           <p class="eyebrow">${p.type}</p>
-          <h1 class="${real?'pro-title':''}">${real?m.name:'EaseAura '+m.name}</h1>
+          <h1 class="${real?'pro-title':''}${i===womenIndex?' women-title':''}">${real?m.name:'EaseAura '+m.name}</h1>
           <p class="description">${p.description}</p>
           <ul class="features">${p.features.map(([a])=>`<li>${icon('check',18)}${a}</li>`).join('')}</ul>
           ${amazon(i)}
@@ -196,7 +202,7 @@
         </div>
         <div class="story-picture ${page}"></div>
       </div>
-      ${tech?`<div class="tech-list">${order.map(i=>`<a href="${detail(i)}"><span class="head-shot">${i===proIndex?campaign(i):galleryImage(i,2)}</span><div><span class="eyebrow">EaseAura ${models[i].name}</span><h2>${products[i].features[0][0]}</h2><p>${products[i].features[0][1]}</p></div>${icon('right')}</a>`).join('')}</div>`:''}
+      ${tech?`<div class="tech-list">${order.map(i=>`<a href="${detail(i)}"><span class="head-shot">${isKit(i)?campaign(i):galleryImage(i,2)}</span><div><span class="eyebrow">EaseAura ${models[i].name}</span><h2>${products[i].features[0][0]}</h2><p>${products[i].features[0][1]}</p></div>${icon('right')}</a>`).join('')}</div>`:''}
     </article>${tech?'':categories()}`;
   }
   function support(){
@@ -230,7 +236,9 @@
     const key=simple(value);
     const results = order.map(i=>{
       const p=products[i];
-      const extras=i===proIndex?[...models[i].aliases,p.searchTerms,window.proCopy.en.searchTerms,window.amazonOffer(region[1],models[i]).asin]:[window.productCopy.en[i].category,t.colors[i]];
+      const english=i===proIndex?window.proCopy.en:window.productCopy.en[i];
+      const extras=isKit(i)?[...models[i].aliases,p.searchTerms,english.searchTerms,english.name||models[i].name,
+        english.category,window.amazonOffer(region[1],models[i]).asin]:[english.category,t.colors[i]];
       const source=['EaseAura',models[i].name,p.category,p.type,p.description, ...p.features.flat(),...extras,t.groups[models[i].group]];
       if(!source.some(v=>simple(v).includes(key))&&!simple('EaseAura '+models[i].name).includes(key))return '';
       return `<a class="result" href="${detail(i)}">${image(i)}<span><b>EaseAura ${models[i].name}</b><small>${products[i].category}</small></span>${icon('right',18)}</a>`;
@@ -242,11 +250,11 @@
     return `<button class="icon-button" data-picture="${step}" aria-label="${t.gallery} · ${products[proIndex].photoNav[step===1?1:0]}">${icon(direction,18)}</button>`;
   }
   function selectPicture(n){
-    const labels=selected===proIndex?products[selected].images:t.imageLabels;
+    const labels=isKit(selected)?products[selected].images:t.imageLabels;
     activePhoto=(n+labels.length)%labels.length;
     all('[data-photo]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.photo)===activePhoto));
     find('.large-photo .gallery-art').outerHTML=galleryImage(selected,activePhoto);
-    if(selected===proIndex){
+    if(isKit(selected)){
       const thumb=find('[data-photo][aria-pressed=true]');
       const strip=thumb.parentElement;
       strip.scrollLeft=thumb.offsetLeft-(strip.clientWidth-thumb.offsetWidth)/2;
@@ -260,7 +268,7 @@
   function openDialog(type) {
     hideMenu();
     const title=type==='regions'?t.region:type==='search'?t.search:models[selected].name;
-    modal.className=type+(type==='zoom'&&selected===proIndex?' pro-zoom':'');
+    modal.className=type+(type==='zoom'&&isKit(selected)?' pro-zoom':'');
     let body='';
     if(type==='regions'){
       const path=page==='home'?'':'/'+page+(selected>=0?'/'+models[selected].slug:'');
@@ -270,7 +278,7 @@
     }else{
       const n=Number(find('[data-photo][aria-pressed=true]').dataset.photo);
       body=`<div class="zoom-frame">${galleryImage(selected,n)}</div>`;
-      if(selected===proIndex){
+      if(isKit(selected)){
         const captions=products[selected].images;
         body+=`<div class="gallery-nav">${pictureStep(-1)}<span class="picture-caption">${captions[n]} · ${n+1} / ${captions.length}</span>${pictureStep(1)}</div>`;
       }
@@ -286,23 +294,32 @@
   }
   function route() {
     const previousProduct=selected, previousPhoto=activePhoto;
-    const detailState=selected===proIndex ? window.proDetails.position(main) : null;
-    const [,code,section,slug]=location.hash.toLowerCase().split('/');
+    const detailState=isKit(selected) ? window.proDetails.position(main) : null;
+    const [,code,section,requested]=location.hash.toLowerCase().split('/');
     let last='';
     try{last=localStorage.getItem('easeaura-region')}catch{}
     region=window.regions.find(r=>r[0]===code)||window.regions.find(r=>r[0]===last)||window.regions[0];
     try{localStorage.setItem('easeaura-region',region[0])}catch{}
     lang=region[0].slice(0,2);
     const pro=window.proCopy[lang];
+    models[womenIndex].name=window.womenCopy[lang].name;
     t={...window.locales[lang],groups:[...window.locales[lang].groups,pro.category]};
     copy={...window.brandCopy[lang],faq:window.brandCopy[lang].faq.map(row=>[...row])};
     copy.faq[0][1]=pro.faq;
     products=[...window.productCopy[lang].map(p=>({...p})),{...pro,features:[...pro.features,[pro.motorName,pro.motorDescription]]}];
+    products[womenIndex].photoNav=pro.photoNav;
+    products[womenIndex].story=window.womenStory[lang];
     if(region[1]==='GB')products[3].description=products[3].description.replace('shape bangs','shape a fringe');
     const nextPage=['products','support','about','technology'].includes(section)?section:'home';
     if(page!==nextPage){ slide=proIndex; group=0; }
     page=nextPage;
+    // Preserve product links shared before the women's kit replaced Silk S1.
+    const legacy=page==='products'&&requested==='silk-s1';
+    const slug=legacy?models[womenIndex].slug:requested;
     selected=page==='products'?models.findIndex(m=>m.slug===slug):-1;
+    if(legacy){
+      try{history.replaceState(history.state,'',detail(womenIndex))}catch{}
+    }
     activePhoto=0;
     document.documentElement.lang=region[0];
     const heading=selected>=0?models[selected].name+' '+products[selected].type:page==='home'?t.title:t[page];
@@ -315,9 +332,9 @@
         page==='products'?(selected>=0?productPage(selected):catalog()):
         page==='support'?support():brandPage(page==='technology');
     let scrollTop=0;
-    if(selected===proIndex){
+    if(isKit(selected)){
       if(previousProduct===selected&&previousPhoto)selectPicture(previousPhoto);
-      scrollTop=window.proDetails.bind(main,window.aplusCopy[lang],detailState);
+      scrollTop=window.proDetails.bind(main,window.aplusCopy[lang],previousProduct===selected?detailState:null);
     }
     if(page==='home'&&slide===2)find('.hero').classList.add('dark');
     window.scrollTo(0,scrollTop);

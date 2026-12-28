@@ -12,18 +12,7 @@ window.productCopy = {
       box: "Arc Pro shaver, protective cap, cleaning brush, USB-C cable",
       care: "Switch off and unplug the shaver. Rinse the head and let it air-dry before replacing the cap."
     },
-    {
-      category: "Women’s Shavers",
-      type: "Electric Body Shaver",
-      description: "Silk S1 has a gently curved foil for long strokes along your legs and shorter passes around knees and underarms.",
-      features: [
-        ["Curved foil", "The rounded head follows the contours of your legs, arms and underarms."],
-        ["Shower ready", "Use it on dry skin or take it into the shower."],
-        ["70 minutes per charge", "A USB-C cable keeps charging simple at home and away."]
-      ],
-      box: "Silk S1 body shaver, protective cap, cleaning brush, USB-C cable",
-      care: "Switch off and unplug the shaver. Rinse the head after use and let it dry completely before storing."
-    },
+    window.womenCopy.en,
     {
       category: "Men’s Clippers",
       type: "Cordless Hair Clipper",
@@ -74,18 +63,7 @@ window.productCopy = {
       box: "Arc Pro Rasierer, Schutzkappe, Reinigungsbürste, USB-C-Kabel",
       care: "Schalte den Rasierer aus und ziehe das Ladekabel ab. Spüle den Scherkopf ab und lass ihn an der Luft trocknen, bevor du die Schutzkappe aufsetzt."
     },
-    {
-      category: "Damenrasierer",
-      type: "Elektrischer Körperrasierer",
-      description: "Mit der leicht gewölbten Scherfolie des Silk S1 rasierst du deine Beine in langen Zügen und die Bereiche um Knie und Achseln in kurzen Bewegungen.",
-      features: [
-        ["Gewölbte Scherfolie", "Der abgerundete Kopf folgt den Konturen von Beinen, Armen und Achseln."],
-        ["Für die Dusche", "Du kannst dich auf trockener Haut oder direkt unter der Dusche rasieren."],
-        ["70 Minuten Laufzeit", "Mit dem USB-C-Kabel lädst du den Rasierer zu Hause und unterwegs auf."]
-      ],
-      box: "Silk S1 Körperrasierer, Schutzkappe, Reinigungsbürste, USB-C-Kabel",
-      care: "Schalte den Rasierer aus und ziehe das Ladekabel ab. Spüle den Scherkopf ab und lass ihn vor dem Verstauen vollständig trocknen."
-    },
+    window.womenCopy.de,
     {
       category: "Haarschneider für Herren",
       type: "Kabelloser Haarschneider",
@@ -136,18 +114,7 @@ window.productCopy = {
       box: "Rasoir Arc Pro, capot de protection, brosse de nettoyage, câble USB-C",
       care: "Éteignez et débranchez le rasoir. Rincez la tête et laissez-la sécher à l’air libre avant de remettre le capot."
     },
-    {
-      category: "Rasoirs femme",
-      type: "Rasoir électrique pour le corps",
-      description: "La grille incurvée du Silk S1 se prête aux longs passages sur les jambes comme aux gestes courts autour des genoux et sous les bras.",
-      features: [
-        ["Grille incurvée", "La tête arrondie suit les courbes des jambes, des bras et des aisselles."],
-        ["Sous la douche", "Utilisez le rasoir sur peau sèche ou directement sous la douche."],
-        ["70 min d’autonomie", "Le câble USB-C permet de recharger le rasoir chez vous ou en déplacement."]
-      ],
-      box: "Rasoir corps Silk S1, capot de protection, brosse de nettoyage, câble USB-C",
-      care: "Éteignez et débranchez le rasoir. Rincez la tête après chaque utilisation et laissez-la sécher complètement avant de ranger l’appareil."
-    },
+    window.womenCopy.fr,
     {
       category: "Tondeuses homme",
       type: "Tondeuse à cheveux sans fil",
@@ -198,18 +165,7 @@ window.productCopy = {
       box: "Rasoio Arc Pro, cappuccio protettivo, spazzolina per la pulizia, cavo USB-C",
       care: "Spegni il rasoio e scollega il cavo. Sciacqua la testina e lasciala asciugare all’aria prima di rimettere il cappuccio."
     },
-    {
-      category: "Rasoi da donna",
-      type: "Rasoio elettrico per il corpo",
-      description: "La lamina leggermente curva di Silk S1 si adatta alle passate lunghe sulle gambe e ai movimenti brevi intorno alle ginocchia e sotto le ascelle.",
-      features: [
-        ["Lamina curva", "La testina arrotondata segue i contorni di gambe, braccia e ascelle."],
-        ["Anche sotto la doccia", "Usa il rasoio sulla pelle asciutta o portalo con te sotto la doccia."],
-        ["70 minuti di autonomia", "Con il cavo USB-C puoi ricaricare il rasoio a casa e in viaggio."]
-      ],
-      box: "Rasoio per il corpo Silk S1, cappuccio protettivo, spazzolina per la pulizia, cavo USB-C",
-      care: "Spegni il rasoio e scollega il cavo. Sciacqua la testina dopo l’uso e lasciala asciugare completamente prima di riporre il rasoio."
-    },
+    window.womenCopy.it,
     {
       category: "Tagliacapelli da uomo",
       type: "Tagliacapelli senza filo",
@@ -260,18 +216,7 @@ window.productCopy = {
       box: "Afeitadora Arc Pro, tapa protectora, cepillo de limpieza, cable USB-C",
       care: "Apaga y desenchufa la afeitadora. Aclara el cabezal y deja que se seque al aire antes de volver a colocar la tapa."
     },
-    {
-      category: "Afeitadoras para mujer",
-      type: "Afeitadora corporal eléctrica",
-      description: "La lámina ligeramente curva de Silk S1 permite dar pasadas largas en las piernas y hacer movimientos más cortos alrededor de las rodillas y en las axilas.",
-      features: [
-        ["Lámina curva", "El cabezal redondeado se adapta al contorno de las piernas, los brazos y las axilas."],
-        ["Apta para la ducha", "Utilízala sobre la piel seca o directamente en la ducha."],
-        ["70 min de autonomía", "El cable USB-C facilita la carga tanto en casa como de viaje."]
-      ],
-      box: "Afeitadora corporal Silk S1, tapa protectora, cepillo de limpieza, cable USB-C",
-      care: "Apaga y desenchufa la afeitadora. Aclara el cabezal después de cada uso y deja que se seque por completo antes de guardarla."
-    },
+    window.womenCopy.es,
     {
       category: "Cortapelos para hombre",
       type: "Cortapelos inalámbrico",
@@ -322,18 +267,7 @@ window.productCopy = {
       box: "Arc Pro 剃须刀、防护盖、清洁刷、USB-C 充电线",
       care: "关机并拔下充电线。用清水冲洗刀头，自然晾干后再盖上防护盖。"
     },
-    {
-      category: "女士剃毛",
-      type: "女士电动剃毛刀",
-      description: "Silk S1 采用微弧刀网，适合沿腿部长距离滑动，也方便在膝盖和腋下等部位小幅度修剃。",
-      features: [
-        ["微弧刀网", "圆润的刀头顺着腿部、手臂和腋下的曲线滑动。"],
-        ["可在淋浴时使用", "既可在干燥的肌肤上使用，也可在淋浴时湿剃。"],
-        ["70 分钟续航", "配备 USB-C 充电线，在家或出行都方便补充电量。"]
-      ],
-      box: "Silk S1 剃毛刀、防护盖、清洁刷、USB-C 充电线",
-      care: "关机并拔下充电线。每次使用后冲洗刀头，完全晾干再收纳。"
-    },
+    window.womenCopy.zh,
     {
       category: "男士理发",
       type: "无线电动理发器",
