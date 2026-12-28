@@ -33,19 +33,68 @@
   };
   const icon = (name, size=22) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${shapes[name]}</svg>`;
   const amazonMark = `<svg class="amazon" aria-hidden="true" viewBox="0 0 26 27" width="22" height="23"><path fill="currentColor" fill-rule="evenodd" d="M16.2 16.4c-1.8 1.7-3.3 2.2-5.7 2.2-3.2 0-5.1-2-5.1-5.2 0-5 4.6-6.2 9.8-6.5V5.6c0-1.7-.8-2.6-2.3-2.6-1.3 0-2.4.7-2.7 2.1-.1.4-.4.6-.7.6l-3.1-.4c-.4 0-.6-.3-.5-.8C6.5 1.3 9.7 0 13.3 0c2.1 0 4.2.5 5.4 1.8 1.1 1.2 1.2 2.6 1.2 4.7v5.4c0 1.6.5 2.4 1.4 3.6.2.3.2.6-.1.8l-2.5 2.1c-.3.2-.6.2-.9 0-.6-.5-1.2-1.2-1.6-2zM15.2 9.5c-2.8 0-5.2.8-5.2 3.5 0 1.5.8 2.3 2.1 2.3 2.1 0 3.1-2 3.1-4.5z"/><path fill="currentColor" d="M.6 20.5c7.1 4.5 14.5 4.5 21.7 1 .6-.4 1.2.3.6.8C17.2 27.7 6.5 27.3.2 21c-.4-.4 0-.8.4-.5zM19.7 20.2c1.7-1.4 5.3-1.2 5.8-.5.5.6-.2 4.1-1.9 5.1-.3.2-.5.1-.4-.3.2-1.1 1.1-3.3.6-3.8-.4-.5-2.8-.3-4 .0-.4.1-.5-.2-.1-.5z"/></svg>`;
-  let region, lang, t, copy, products, page, selected, slide=proIndex, group=0, activePhoto=0;
-  const url = (path='') => `#/${region[0]}${path?'/'+path:''}`;
+  let country, lang, t, copy, products, page, selected, slide=proIndex, group=0, activePhoto=0;
+  const localeCode = (language=lang, market=country) => language+'-'+market.toLowerCase();
+  const url = (path='', language=lang, market=country) => `#/${localeCode(language,market)}${path?'/'+path:''}`;
+
+  function readChoice(code) {
+    // The former zh-cn storefront was the US shop with Simplified Chinese copy.
+    const match=/^([a-z]{2})-([a-z]{2})$/.exec(code==='zh-cn'?'zh-us':code);
+    if(!match) return;
+    const language=match[1], market=match[2].toUpperCase();
+    if(window.languages[language] && window.amazonCatalog[market]) return [language,market];
+  }
+
+  function countryName(market) {
+    if(typeof Intl.DisplayNames==='function') return new Intl.DisplayNames([lang],{type:'region'}).of(market);
+    return {US:'United States',GB:'United Kingdom',DE:'Deutschland',FR:'France',IT:'Italia',ES:'España'}[market];
+  }
+
   const detail = i => url('products/'+models[i].slug);
   const logo = () => `<a class="logo" href="${url()}" aria-label="EaseAura · ${t.home}"><img src="assets/easeaura.svg" width="158" height="38" alt="EaseAura"></a>`;
-  const regionLabel = () => `${icon('globe',21)}<span>${region[1]==='GB'?'UK':region[1]} / ${lang==='zh'?'中文':lang.toUpperCase()}</span>${icon('down',14)}`;
-  const regionSelect = () => `<button class="region-btn" data-open="regions" aria-label="${t.region} · ${region[2]} ${region[3]}" aria-haspopup="dialog">${regionLabel()}</button>`;
+  function regionSelect(){
+    const marketLabel=country==='GB'?'UK':country;
+    const languageLabel=lang==='zh'?'中文':lang.toUpperCase();
+    return `<div class="preferences">
+      <button class="region-btn" data-open="regions" title="${t.region}" aria-label="${t.region} · ${countryName(country)}" aria-haspopup="dialog">
+        ${icon('globe',20)}<span>${marketLabel}</span>${icon('down',14)}
+      </button>
+      <span class="preference-line" aria-hidden="true"></span>
+      <button class="region-btn" data-open="languages" title="${t.language}" aria-label="${t.language} · ${window.languages[lang]}" aria-haspopup="dialog">
+        <span class="language-long">${window.languages[lang]}</span><span class="language-short">${languageLabel}</span>${icon('down',14)}
+      </button>
+    </div>`;
+  }
+  function preferenceOptions(type){
+    const markets=type==='regions';
+    const path=page==='home'?'':page+(selected>=0?'/'+models[selected].slug:'');
+    const items=markets?Object.keys(window.amazonCatalog):Object.keys(window.languages);
+    const choices=items.map(key=>{
+      const current=key===(markets?country:lang);
+      const href=markets?url(path,lang,key):url(path,key,country);
+      const market=window.amazonCatalog[key];
+      const label=markets
+        ? `<span>${countryName(key)}<small>${market.host.slice(4)}</small></span><span>${market.currency}</span>`
+        : `<span lang="${key}">${window.languages[key]}</span><span>${key.toUpperCase()}</span>`;
+      return `<a href="${href}" class="market" data-${markets?'country':'language'}="${key}" ${current?'aria-current="true"':''}>
+        ${label}${current?icon('check',19):''}
+      </a>`;
+    });
+    return `<p class="preference-hint">${markets?t.countryHint:t.languageHint}</p><div class="markets">${choices.join('')}</div>`;
+  }
   const viewAll = () => `<a class="view-all" href="${url('products')}">${t.viewAll} ${icon('right',16)}</a>`;
   const image = (i, style='') => i===proIndex
     ? `<span class="photo device-photo" role="img" aria-label="EaseAura ${models[i].name} · ${products[i].type}"></span>`
     : `<span class="photo p${i} ${style}" role="img" aria-label="EaseAura ${models[i].name} · ${products[i].type}"></span>`;
   const campaign = i => `<span role="img" aria-label="EaseAura ${models[i].name}" class="campaign c${i}"></span>`;
+  function price(i) {
+    const {currency,amount}=window.amazonOffer(country,models[i]);
+    if(!Number.isFinite(amount)) return '';
+    const formatted=new Intl.NumberFormat(lang,{style:'currency',currency,currencyDisplay:'narrowSymbol'}).format(amount);
+    return `<span class="product-price" data-currency="${currency}" data-amount="${amount.toFixed(2)}">${formatted}</span>`;
+  }
   function amazon(i, placement='detail') {
-    const offer=window.amazonOffer(region[1],models[i]);
+    const offer=window.amazonOffer(country,models[i]);
     const label=offer.direct?t.direct:t.buy;
     const site=offer.host.replace(/^www\./,'');
     const style=placement==='catalog'?'catalog-buy':placement==='hero'?'button outline':'button blue';
@@ -86,6 +135,7 @@
       <div class="hero-copy">
         <a class="model-name" href="${detail(slide)}">EaseAura ${models[slide].name}${isKit(slide)?'':`<span class="concept-flag">${products[proIndex].concept}</span>`}</a>
         <h1>${headline[0]}<br>${headline[1]}</h1>
+        ${price(slide)}
         <div class="actions"><a class="button blue" href="${detail(slide)}">${t.more}</a>${amazon(slide,'hero')}</div>
       </div>
     </div>`;
@@ -126,7 +176,7 @@
       <h1>${t.all}</h1><div class="filters">${t.groups.map((label,i)=>`<button aria-pressed="${i===group}" data-filter="${i}">${label}</button>`).join('')}</div>
       <div class="catalog-grid">${order.map(i=>`<article class="${isKit(i)?'listed-card':'concept-card'}" data-group="${models[i].group}" ${group!==0&&group!==models[i].group?'hidden':''}>
         <a class="catalog-image tone${i}" href="${detail(i)}">${image(i)}</a>
-        <div class="catalog-copy"><span>${products[i].category}${isKit(i)?'':' · '+products[proIndex].concept}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>
+        <div class="catalog-copy"><span>${products[i].category}${isKit(i)?'':' · '+products[proIndex].concept}</span><h2><a href="${detail(i)}">EaseAura ${models[i].name}</a></h2><p>${products[i].type}</p>${price(i)}
         <div class="catalog-actions"><a class="text-link" href="${detail(i)}">${t.details}</a>${isKit(i)?amazon(i,'catalog'):''}</div></div></article>`).join('')}</div>
     </section>`;
   }
@@ -143,7 +193,7 @@
     const m=models[i], p=products[i];
     const real=isKit(i);
     const labels=real?p.images:t.imageLabels;
-    const offer=window.amazonOffer(region[1],m);
+    const offer=window.amazonOffer(country,m);
     const spec = i===womenIndex ? [
       [t.time,p.runtime],[t.charging,'USB-C'],[t.use,t.wet+' · IPX7'],
       [t.finish,`<span class="swatch" style="background:${m.color}"></span>${p.color}`],
@@ -163,9 +213,11 @@
         <section class="product-info">
           <p class="eyebrow">${p.type}</p>
           <h1 class="${real?'pro-title':''}${i===womenIndex?' women-title':''}">${real?m.name:'EaseAura '+m.name}</h1>
+          ${price(i)}
           <p class="description">${p.description}</p>
           <ul class="features">${p.features.map(([a])=>`<li>${icon('check',18)}${a}</li>`).join('')}</ul>
           ${amazon(i)}
+          ${Number.isFinite(offer.amount)?`<small class="price-note">${t.priceNote}</small>`:''}
           <div class="disclosures">
             ${detailsRow(t.specs,`<dl>${spec.map(([a,b])=>`<div><dt>${a}</dt><dd>${b}</dd></div>`).join('')}</dl>`,true)}
             ${detailsRow(t.box,p.box)}${detailsRow(t.care,p.care)}
@@ -173,7 +225,7 @@
           ${real?`<button class="ap-jump" aria-controls="pro-features">${window.aplusCopy[lang].overview}</button>`:''}
         </section>
       </article>
-      ${real?window.proDetails.markup(window.aplusCopy[lang], p, t, icon, amazon(i)):`<section class="highlights">
+      ${real?window.proDetails.markup(window.aplusCopy[lang], p, t, icon, price(i)+amazon(i)):`<section class="highlights">
         <div class="highlight-art">${campaign(i)}</div>
         <div class="highlight-copy"><h2>${t.highlights}</h2>
           ${p.features.map(([h,b])=>`<div><h3>${h}</h3><p>${b}</p></div>`).join('')}
@@ -238,10 +290,10 @@
       const p=products[i];
       const english=i===proIndex?window.proCopy.en:window.productCopy.en[i];
       const extras=isKit(i)?[...models[i].aliases,p.searchTerms,english.searchTerms,english.name||models[i].name,
-        english.category,window.amazonOffer(region[1],models[i]).asin]:[english.category,t.colors[i]];
+        english.category,window.amazonOffer(country,models[i]).asin]:[english.category,t.colors[i]];
       const source=['EaseAura',models[i].name,p.category,p.type,p.description, ...p.features.flat(),...extras,t.groups[models[i].group]];
       if(!source.some(v=>simple(v).includes(key))&&!simple('EaseAura '+models[i].name).includes(key))return '';
-      return `<a class="result" href="${detail(i)}">${image(i)}<span><b>EaseAura ${models[i].name}</b><small>${products[i].category}</small></span>${icon('right',18)}</a>`;
+      return `<a class="result" href="${detail(i)}">${image(i)}<span><b>EaseAura ${models[i].name}</b><small>${products[i].category}</small>${price(i)}</span>${icon('right',18)}</a>`;
     }).join('');
     find('#results').innerHTML=results||`<p>${t.noResults}</p>`;
   }
@@ -267,12 +319,11 @@
   }
   function openDialog(type) {
     hideMenu();
-    const title=type==='regions'?t.region:type==='search'?t.search:models[selected].name;
+    const title=type==='regions'?t.region:type==='languages'?t.language:type==='search'?t.search:models[selected].name;
     modal.className=type+(type==='zoom'&&isKit(selected)?' pro-zoom':'');
     let body='';
-    if(type==='regions'){
-      const path=page==='home'?'':'/'+page+(selected>=0?'/'+models[selected].slug:'');
-      body=`<div class="markets">${window.regions.map(([code,market,name,label])=>`<a href="#/${code}${path}" lang="${code}" class="market" ${code===region[0]?'aria-current="true"':''}><span>${name}<small>${window.amazonCatalog[market].host.slice(4)}</small></span><span>${label}</span>${code===region[0]?icon('check',19):''}</a>`).join('')}</div>`;
+    if(type==='regions'||type==='languages'){
+      body=preferenceOptions(type);
     }else if(type==='search'){
       body=`<div class="searchbox">${icon('search')}<input type="search" aria-label="${t.placeholder}" placeholder="${t.placeholder}" autocomplete="off" autofocus></div><div id="results" aria-live="polite"></div>`;
     }else{
@@ -298,9 +349,8 @@
     const [,code,section,requested]=location.hash.toLowerCase().split('/');
     let last='';
     try{last=localStorage.getItem('easeaura-region')}catch{}
-    region=window.regions.find(r=>r[0]===code)||window.regions.find(r=>r[0]===last)||window.regions[0];
-    try{localStorage.setItem('easeaura-region',region[0])}catch{}
-    lang=region[0].slice(0,2);
+    [lang,country]=readChoice(code)||readChoice(last)||['en','US'];
+    try{localStorage.setItem('easeaura-region',localeCode())}catch{}
     const pro=window.proCopy[lang];
     models[womenIndex].name=window.womenCopy[lang].name;
     t={...window.locales[lang],groups:[...window.locales[lang].groups,pro.category]};
@@ -309,7 +359,7 @@
     products=[...window.productCopy[lang].map(p=>({...p})),{...pro,features:[...pro.features,[pro.motorName,pro.motorDescription]]}];
     products[womenIndex].photoNav=pro.photoNav;
     products[womenIndex].story=window.womenStory[lang];
-    if(region[1]==='GB')products[3].description=products[3].description.replace('shape bangs','shape a fringe');
+    if(country==='GB'&&lang==='en')products[3].description=products[3].description.replace('shape bangs','shape a fringe');
     const nextPage=['products','support','about','technology'].includes(section)?section:'home';
     if(page!==nextPage){ slide=proIndex; group=0; }
     page=nextPage;
@@ -317,11 +367,12 @@
     const legacy=page==='products'&&requested==='silk-s1';
     const slug=legacy?models[womenIndex].slug:requested;
     selected=page==='products'?models.findIndex(m=>m.slug===slug):-1;
-    if(legacy){
-      try{history.replaceState(history.state,'',detail(womenIndex))}catch{}
+    if(legacy||code==='zh-cn'){
+      const destination=selected>=0?detail(selected):url(page==='home'?'':page);
+      try{history.replaceState(history.state,'',destination)}catch{}
     }
     activePhoto=0;
-    document.documentElement.lang=region[0];
+    document.documentElement.lang=localeCode();
     const heading=selected>=0?models[selected].name+' '+products[selected].type:page==='home'?t.title:t[page];
     document.title='EaseAura | '+heading;
     find('meta[name="description"]').content=selected>=0?products[selected].description:page==='technology'?pro.motorName+' · '+pro.motorBenefits+' '+pro.motor:copy.storyLead;
@@ -366,6 +417,7 @@
       modal.close();
       hideMenu();
       if(target.hash===location.hash){
+        if(target.matches('.market'))return;
         if(target.hash===url('products'))group=0;
         route();
       }

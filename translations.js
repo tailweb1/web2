@@ -1,12 +1,7 @@
-window.regions = [
-  ["en-us", "US", "United States", "English"],
-  ["en-gb", "GB", "United Kingdom", "English"],
-  ["de-de", "DE", "Deutschland", "Deutsch"],
-  ["fr-fr", "FR", "France", "Français"],
-  ["it-it", "IT", "Italia", "Italiano"],
-  ["es-es", "ES", "España", "Español"],
-  ["zh-cn", "US", "美国站", "简体中文"]
-];
+// Interface languages are independent of the storefronts listed in amazon.js.
+window.languages = {
+  en: 'English', de: 'Deutsch', fr: 'Français', it: 'Italiano', es: 'Español', zh: '简体中文'
+};
 
 // Text on the storefront. Product descriptions and long-form copy live separately.
 window.locales = {
@@ -14,7 +9,8 @@ window.locales = {
     title:"Electric Shavers, Hair Clippers & Trimmers",
     products:"Products", technology:"Technology", about:"Our Story", support:"Support",
     search:"Search", placeholder:"Search products", noResults:"No matches. Try a model name or a category.", close:"Close", menu:"Menu",
-    region:"Country & Language", home:"Home", previous:"Previous product", next:"Next product", gallery:"Product gallery",
+    region:"Country", language:"Language", countryHint:"Choose a country for prices and Amazon links.", languageHint:"Choose a display language. Your shopping country stays the same.",
+    priceNote:"Check Amazon for the final price and availability.", home:"Home", previous:"Previous product", next:"Next product", gallery:"Product gallery",
     headlines:["A closer shave.|A softer touch.","Smooth skin.|Your way.","Clean lines.|Seamless fades.","A little trim.|A fresh look.","Fine details.|Gentle touch."],
     more:"Learn More", buy:"Shop on Amazon", direct:"Buy on Amazon",
     categories:"Shop by Category", viewAll:"View All Products", all:"All Products",
@@ -30,7 +26,8 @@ window.locales = {
     title:"Elektrorasierer, Haarschneider und Trimmer",
     products:"Produkte", technology:"Technologie", about:"Über uns", support:"Hilfe",
     search:"Suche", placeholder:"Produkte suchen", noResults:"Keine Treffer. Suche nach einem Modell oder einer Kategorie.", close:"Schließen", menu:"Menü",
-    region:"Land und Sprache", home:"Startseite", previous:"Vorheriges Produkt", next:"Nächstes Produkt", gallery:"Produktgalerie",
+    region:"Land", language:"Sprache", countryHint:"Das Land bestimmt die Währung und den Amazon-Shop.", languageHint:"Wähle die Anzeigesprache. Dein Einkaufsland bleibt gleich.",
+    priceNote:"Den aktuellen Preis und die Verfügbarkeit findest du bei Amazon.", home:"Startseite", previous:"Vorheriges Produkt", next:"Nächstes Produkt", gallery:"Produktgalerie",
     headlines:["Gründlich rasiert.|Sanft zur Haut.","Glatte Haut.|Ganz wie du willst.","Klare Linien.|Sanfte Übergänge.","Frische Spitzen.|Neuer Look.","Feine Konturen.|Sanft getrimmt."],
     more:"Mehr erfahren", buy:"Auf Amazon ansehen", direct:"Auf Amazon kaufen", categories:"Nach Kategorie entdecken", viewAll:"Alle Produkte ansehen", all:"Alle Produkte",
     groups:["Alle","Rasur","Haarschnitt","Bikinizone"],
@@ -45,7 +42,8 @@ window.locales = {
     title:"Rasoirs électriques et tondeuses",
     products:"Produits", technology:"Technologie", about:"Notre histoire", support:"Assistance",
     search:"Recherche", placeholder:"Rechercher un produit", noResults:"Aucun résultat. Essayez un modèle ou une catégorie.", close:"Fermer", menu:"Menu",
-    region:"Pays et langue", home:"Accueil", previous:"Produit précédent", next:"Produit suivant", gallery:"Galerie du produit",
+    region:"Pays", language:"Langue", countryHint:"Le pays choisi détermine la devise et le site Amazon.", languageHint:"Choisissez la langue du site. Le pays reste le même.",
+    priceNote:"Consultez Amazon pour connaître le prix final et la disponibilité.", home:"Accueil", previous:"Produit précédent", next:"Produit suivant", gallery:"Galerie du produit",
     headlines:["Rasage de près.|Tout en douceur.","Peau douce.|À votre façon.","Lignes nettes.|Dégradés soignés.","Pointes égalisées.|Style renouvelé.","Geste précis.|Contact doux."],
     more:"En savoir plus", buy:"Voir sur Amazon", direct:"Acheter sur Amazon", categories:"Parcourir par catégorie", viewAll:"Voir tous les produits", all:"Tous les produits",
     groups:["Tout","Rasage","Coupe de cheveux","Maillot"],
@@ -60,7 +58,8 @@ window.locales = {
     title:"Rasoi elettrici, tagliacapelli e trimmer",
     products:"Prodotti", technology:"Tecnologia", about:"Chi siamo", support:"Assistenza",
     search:"Cerca", placeholder:"Cerca prodotti", noResults:"Nessun risultato. Prova un modello o una categoria.", close:"Chiudi", menu:"Menu",
-    region:"Paese e lingua", home:"Home", previous:"Prodotto precedente", next:"Prodotto successivo", gallery:"Galleria del prodotto",
+    region:"Paese", language:"Lingua", countryHint:"Il Paese selezionato determina la valuta e il sito Amazon.", languageHint:"Scegli la lingua del sito. Il Paese rimane invariato.",
+    priceNote:"Verifica il prezzo finale e la disponibilità su Amazon.", home:"Home", previous:"Prodotto precedente", next:"Prodotto successivo", gallery:"Galleria del prodotto",
     headlines:["Rasatura a fondo.|Tocco delicato.","Pelle liscia.|Come vuoi tu.","Linee nette.|Sfumature precise.","Una spuntata.|Un nuovo look.","Taglio preciso.|Tocco leggero."],
     more:"Scopri di più", buy:"Vedi su Amazon", direct:"Acquista su Amazon", categories:"Acquista per categoria", viewAll:"Vedi tutti i prodotti", all:"Tutti i prodotti",
     groups:["Tutti","Rasatura","Taglio capelli","Zona bikini"],
@@ -75,7 +74,8 @@ window.locales = {
     title:"Afeitadoras eléctricas, cortapelos y recortadoras",
     products:"Productos", technology:"Tecnología", about:"Nuestra historia", support:"Asistencia",
     search:"Buscar", placeholder:"Buscar productos", noResults:"Sin resultados. Prueba con un modelo o una categoría.", close:"Cerrar", menu:"Menú",
-    region:"País e idioma", home:"Inicio", previous:"Producto anterior", next:"Producto siguiente", gallery:"Galería del producto",
+    region:"País", language:"Idioma", countryHint:"El país determina la moneda y la tienda de Amazon.", languageHint:"Elige el idioma del sitio. El país no cambiará.",
+    priceNote:"Consulta el precio final y la disponibilidad en Amazon.", home:"Inicio", previous:"Producto anterior", next:"Producto siguiente", gallery:"Galería del producto",
     headlines:["Afeitado al ras.|Tacto suave.","Piel suave.|A tu manera.","Líneas limpias.|Degradado sutil.","Corta las puntas.|Renueva tu estilo.","Máxima precisión.|Tacto delicado."],
     more:"Más información", buy:"Ver en Amazon", direct:"Comprar en Amazon", categories:"Compra por categoría", viewAll:"Ver todos los productos", all:"Todos los productos",
     groups:["Todos","Afeitado","Corte de pelo","Zona del bikini"],
@@ -90,7 +90,8 @@ window.locales = {
     title:"电动剃须刀、理发器与修剪器",
     products:"全部产品", technology:"核心技术", about:"品牌故事", support:"服务支持",
     search:"搜索", placeholder:"搜索产品或型号", noResults:"未找到相关产品，请试试其他型号或分类。", close:"关闭", menu:"菜单",
-    region:"国家与语言", home:"首页", previous:"上一款产品", next:"下一款产品", gallery:"产品图集",
+    region:"国家", language:"语言", countryHint:"选择购物国家后，价格币种和亚马逊站点会随之切换。", languageHint:"选择网站显示语言，购物国家保持不变。",
+    priceNote:"实际售价和库存以亚马逊商品页为准。", home:"首页", previous:"上一款产品", next:"下一款产品", gallery:"产品图集",
     headlines:["剃得更贴近，|触感更轻柔。","轻盈一滑，|肌肤柔滑。","利落线条，|自然渐层。","轻修发梢，|焕新造型。","细致修剪，|温柔贴合。"],
     more:"了解更多", buy:"前往亚马逊", direct:"在亚马逊购买", categories:"按系列选购", viewAll:"查看全部产品", all:"全部产品",
     groups:["全部","剃须与剃毛","理发","比基尼护理"],

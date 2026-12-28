@@ -36,7 +36,7 @@
 .ap-banner .ap-art:focus-visible { outline-offset:-5px }
 .ap-banner .ap-crop { mask-image:linear-gradient(90deg,transparent,#000 21%) }
 .ap-banner-text { grid-area:1 / 1; padding:9% 4% 9% 12% }
-.ap-banner-text>span { color:#accdff; font-size:clamp(.93rem,1.16vw,1.35rem); font-weight:570 }
+.ap-banner-text>span:not(.product-price) { color:#accdff; font-size:clamp(.93rem,1.16vw,1.35rem); font-weight:570 }
 .ap-banner-text h2 {
   margin-top:15px; font-size:clamp(2.2rem,4.05vw,4.4rem);
   line-height:1.09; letter-spacing:-.043em;
@@ -48,6 +48,7 @@
 .ap-end { grid-template-columns:58% 42% }
 .ap-end .ap-banner-text { padding-left:11.2% }
 .ap-end h2 { font-size:clamp(2rem,3.6vw,4rem); margin:10px 0 28px }
+.ap-end .product-price { color:inherit; font-size:clamp(1.45rem,2vw,2rem); margin:0 0 15px }
 .ap-end .button { max-width:100%; white-space:normal; padding-block:12px }
 .ap-end .shop-region { color:#dde7fc; margin:4px 0 0; padding:9px 0 }
 .ap-end .shop-region:hover { color:white; text-decoration:underline; text-underline-offset:4px }
@@ -171,7 +172,7 @@
 
 /* Women's kit · the original art remains available through the full-size viewer. */
 .ap-women .ap-banner { color:#35231f; background:linear-gradient(100deg,#fcf1e9,#f1ddce) }
-.ap-women .ap-banner-text>span,.ap-women .shop-region { color:#814535 }
+.ap-women .ap-banner-text>span:not(.product-price),.ap-women .shop-region { color:#814535 }
 .ap-women .ap-banner-text p { color:#614b41 }
 .ap-women .ap-art { background-color:#f6e6dc }
 .ap-women .ap-banner .ap-art { background:none }
