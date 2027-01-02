@@ -5,6 +5,9 @@
   const main = find('#main');
   const header = find('#header');
   const modal = find('#modal');
+  const media = window.easeAuraMedia;
+  const filmFor = i => media.film(models[i].slug,lang,products[i].type,
+    page==='home' ? `<a class="film-link" href="${detail(i)}">${t.details}${icon('right',16)}</a>` : '');
   const models = [
     {name:'Arc Pro',slug:'arc-pro',minutes:90,wet:true,group:1,color:'#40404a'},
     {slug:'pro-7000-women',minutes:90,wet:true,group:1,color:'#edc3b4',aliases:['PRO 7000 Women','PRO Series 7000 Women','PRO 7000 5-in-1','PRO Series 7000 5-in-1','Silk S1']},
@@ -168,7 +171,10 @@
     </nav>`;
     find('#footer').innerHTML=`<div class="wrap">
       <div class="footer-grid">
-        <div class="footer-brand">${logo()}${regionSelect()}</div>
+        <div class="footer-brand">
+          <div class="footer-signature">${logo()}<p lang="en">${media.slogan}</p></div>
+          ${media.contact(lang,true)}${regionSelect()}
+        </div>
         <div><a class="footer-title" href="${url('products')}">${t.products}</a>${order.map(i=>`<a href="${detail(i)}">${products[i].category}</a>`).join('')}</div>
         <div><span class="footer-title">EaseAura</span>${nav}</div>
       </div>
@@ -185,6 +191,7 @@
         ${price(slide)}
         <div class="actions"><a class="button blue" href="${detail(slide)}">${t.more}</a>${amazon(slide,'hero')}</div>
       </div>
+      ${isKit(slide)?filmFor(slide).hero:''}
     </div>`;
   }
   function carousel(){
@@ -221,7 +228,11 @@
     </section>`;
   }
   function home(){
-    return carousel()+categories()+previewShelf()+`<div class="wrap stories">
+    const films=`<section class="wrap film-showcase" aria-labelledby="film-heading">
+      <div class="section-head"><h2 id="film-heading" lang="en">${media.slogan}</h2></div>
+      <div class="film-pair">${filmFor(proIndex).tile}${filmFor(womenIndex).tile}</div>
+    </section>`;
+    return carousel()+categories()+films+previewShelf()+`<div class="wrap stories">
       ${['technology','about'].map((key,i)=>`<a href="${url(key)}" class="story-panel">
         <div class="story-picture ${i===0?'motor-picture':key}"></div>
         <div class="story-text"><span>${t[key]}</span><h2>${i===0?products[proIndex].motorName:copy.storyTitle}</h2><span class="text-link">${t.more}</span></div></a>`).join('')}
@@ -293,7 +304,7 @@
         <section class="product-info">
           <p class="eyebrow">${p.type}</p>
           <h1 class="${real?'pro-title':''}${i===womenIndex?' women-title':''}">${real?m.name:'EaseAura '+m.name}</h1>
-          ${price(i)}
+          ${real?`<div class="kit-intro">${price(i)}${filmFor(i).detail}</div>`:price(i)}
           <p class="description">${p.description}</p>
           <ul class="features">${p.features.map(([a])=>`<li>${icon('check',18)}${a}</li>`).join('')}</ul>
           ${purchaseOptions(i)}
@@ -330,7 +341,7 @@
         <div class="motor-picture" aria-hidden="true"></div>
       </section>`:''}
       <div class="brand-intro">
-        <div class="brand-text"><p class="eyebrow">${tech?t.technologyName:t[page]}</p><${heading}>${copy[key+'Title']}</${heading}><p class="lead">${copy[key+'Lead']}</p><p>${copy[key+'Body']}</p>
+        <div class="brand-text"><p class="eyebrow">${tech?t.technologyName:t[page]}</p><${heading}${tech?'':' lang="en"'}>${tech?copy.techTitle:media.slogan}</${heading}><p class="lead">${copy[key+'Lead']}</p><p>${copy[key+'Body']}</p>
           <a class="button blue" href="${url(tech?'products':'technology')}">${tech?t.see:t.technology}</a>
         </div>
         <div class="story-picture ${page}"></div>
@@ -341,6 +352,7 @@
   function support(){
     return `<div class="wrap support-page inner">
       <div class="support-title"><span class="eyebrow">${t.support}</span><h1>${t.help}</h1></div>
+      ${media.contact(lang)}
       <section class="faqs"><h2>${t.faq}</h2>${copy.faq.map(([q,a])=>detailsRow(q,a)).join('')}</section>
       <section class="manuals"><h2>${t.care}</h2>${order.map(i=>detailsRow('EaseAura '+models[i].name,`<p>${products[i].care}</p><a class="text-link" href="${detail(i)}">${t.details}</a>`)).join('')}</section>
     </div>`;
@@ -398,12 +410,14 @@
       }
     }
   }
-  function openDialog(type) {
+  function openDialog(type,film=null) {
     hideMenu();
-    const title=type==='regions'?t.region:type==='languages'?t.language:type==='search'?t.search:models[selected].name;
+    const title=film?film.title:type==='regions'?t.region:type==='languages'?t.language:type==='search'?t.search:models[selected].name;
     modal.className=type+(type==='zoom'&&isKit(selected)?' pro-zoom':'');
     let body='';
-    if(type==='regions'||type==='languages'){
+    if(film){
+      body=film.player;
+    }else if(type==='regions'||type==='languages'){
       body=preferenceOptions(type);
     }else if(type==='search'){
       body=`<div class="searchbox">${icon('search')}<input type="search" aria-label="${t.placeholder}" placeholder="${t.placeholder}" autocomplete="off" autofocus></div><div id="results" aria-live="polite"></div>`;
@@ -423,6 +437,7 @@
       input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing)find('.result',modal)?.click()});
     }
     modal.showModal();
+    if(film)media.start(modal);
   }
   function route() {
     const previousProduct=selected, previousPhoto=activePhoto;
@@ -459,7 +474,7 @@
     document.documentElement.lang=localeCode();
     const heading=selected>=0?models[selected].name+' '+products[selected].type:page==='home'?t.title:t[page];
     document.title='EaseAura | '+heading;
-    find('meta[name="description"]').content=selected>=0?products[selected].description:page==='technology'?pro.motorName+' · '+pro.motorBenefits+' '+pro.motor:copy.storyLead;
+    find('meta[name="description"]').content=selected>=0?products[selected].description:page==='technology'?pro.motorName+' · '+pro.motorBenefits+' '+pro.motor:media.slogan+' '+copy.storyLead;
     modal.close();
     hideMenu();
     navigation();
@@ -492,6 +507,11 @@
     }
     if(!target)return;
     const a=target.dataset;
+    if(a.film){
+      const i=models.findIndex(m=>m.slug===a.film);
+      if(isKit(i))openDialog('film-player',filmFor(i));
+      return;
+    }
     if(a.toggle){toggleMenu(target);return}
     if(a.open){openDialog(a.open);return}
     if(a.close!==undefined){modal.close();return}

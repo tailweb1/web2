@@ -1,0 +1,103 @@
+/* Customer support and signature */
+.footer-signature .logo {display:inline-flex}
+.footer-signature p {font-size:1.03rem;font-weight:560;letter-spacing:-.03em;margin-top:5px}
+.footer-contact {display:grid;gap:4px;margin-top:6px;min-width:0}
+.footer-contact>span {font-weight:600;font-size:.95rem}
+.support-mail {display:inline-flex;align-items:center;gap:8px;overflow-wrap:anywhere}
+.footer-grid a.support-mail:hover {color:var(--blue)}
+.footer-contact svg {width:17px}
+.support-page .support-contact {
+  border-radius:var(--radius);padding:clamp(22px,3vw,40px);
+  background:linear-gradient(115deg,#f3f8fe,#e5f1ff);
+}
+.support-contact p {max-width:65ch;line-height:1.6;color:#384a60}
+.support-contact .support-mail {margin-top:16px;font-weight:600;color:#045acb;text-decoration:underline;text-underline-offset:4px}
+.support-contact .support-mail:hover {color:#003d92}
+
+/* On-demand films on home and in the product overview */
+.hero-watch {
+  position:absolute;right:max(5.8%,calc(50vw - 795px));bottom:5%;
+  display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 20px;
+  border-radius:32px;color:white;background:#091728c9;
+  border:1px solid #ffffff60;backdrop-filter:blur(10px);font-size:.94rem;font-weight:550;
+  transition:background .23s;
+}
+.hero-watch svg {width:15px}
+.hero-watch:hover {background:#081a31}
+.film-showcase {padding-bottom:var(--flow)}
+.film-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gap)}
+.film-tile {
+  width:100%;aspect-ratio:16/9;position:relative;display:grid;align-items:end;
+  border-radius:var(--radius);isolation:isolate;overflow:hidden;background:#141c22;
+  text-align:left;color:white;
+}
+.film-tile img,.product-watch img {position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.film-tile img {transition:transform .55s ease}
+.film-tile:before {
+  content:'';position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(to top,#020811ee 0%,#030b1885 26%,transparent 55%);
+}
+.film-caption {display:flex;align-items:center;gap:clamp(12px,1.2vw,22px);padding:4.5% 5%}
+.film-play {
+  display:grid;place-items:center;flex:none;width:clamp(44px,4vw,64px);aspect-ratio:1;
+  color:#09192c;background:white;border-radius:50%;transition:color .2s,background .2s
+}
+.film-play svg {width:41%;height:auto}
+.film-label {display:grid;gap:4px;line-height:1.18;min-width:0;text-wrap:balance}
+.film-label span {font-size:.9rem;font-weight:500}
+.film-label strong {font-size:clamp(1.22rem,1.62vw,1.85rem);font-weight:620;letter-spacing:-.035em;overflow-wrap:anywhere}
+.film-duration {font-size:.95rem;font-variant-numeric:tabular-nums;margin-left:auto;font-weight:520}
+.film-tile:is(:hover,:focus-visible) img {transform:scale(1.035)}
+.film-tile:is(:hover,:focus-visible) .film-play {background:var(--blue);color:#fff}
+.kit-intro {display:flex;align-items:center;flex-wrap:wrap;gap:10px 24px;margin-bottom:15px}
+.product-info .kit-intro .product-price {margin:0}
+.product-watch {display:inline-flex;gap:10px;min-height:44px;align-items:center;font-size:.94rem;font-weight:580}
+.product-watch small {color:var(--mute);font-variant-numeric:tabular-nums;font-size:.875rem}
+.product-watch>span {
+  position:relative;display:grid;place-items:center;isolation:isolate;
+  width:68px;aspect-ratio:16/9;border-radius:7px;overflow:hidden;
+  color:white;background:#101c2e;
+}
+.product-watch img {opacity:.7;transition:opacity .2s}
+.product-watch svg {filter:drop-shadow(0 1px 4px #0008)}
+.product-watch:hover {color:var(--blue)}
+.product-watch:hover img {opacity:.45}
+
+/* Video is attached only after a click and released on dialog close. */
+dialog.film-player {max-height:96dvh;padding:0;width:min(960px,94vw);color:#fff;background:#0b1017;border-radius:16px}
+.film-player::backdrop {background:#030913cc}
+.film-player .modal-head {margin:0;padding:10px 14px 10px 22px;gap:18px}
+.film-player .modal-head h2 {font-size:1.1rem;line-height:1.3;letter-spacing:-.015em}
+.film-player .icon-button {flex:none}
+.film-player .icon-button:hover {background:#ffffff24}
+.film-player video {display:block;width:100%;aspect-ratio:16/9;max-height:calc(95dvh - 135px);background:#000;object-fit:contain}
+.film-player video:fullscreen {height:100%;max-height:none}
+.film-notes {display:flex;align-items:center;gap:14px 24px;justify-content:space-between;font-size:1rem;color:#e2e8ee;padding:16px 22px}
+.film-link {display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:white;font-weight:580;padding:10px 0}
+.film-link:hover {text-decoration:underline;text-underline-offset:4px}
+.film-fallback {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:900px) {
+  .film-caption {padding:4%}
+  .film-label strong {font-size:1.05rem}
+  .film-label span,.film-duration {font-size:.875rem}
+  .footer-grid {grid-template-columns:1.5fr 1.2fr 1fr;gap:20px}
+}
+@media(max-width:700px) {
+  .footer-grid {grid-template-columns:1fr 1fr}
+  .footer-grid .footer-brand {gap:18px 12px}
+  .footer-contact {order:3;margin:0;flex-basis:100%}
+  .hero-watch {right:5%;bottom:54px;gap:6px;font-size:.875rem;min-height:40px;padding-inline:14px}
+  .film-pair {grid-template-columns:1fr}
+  .film-caption {padding:5%}
+  .film-label strong {font-size:clamp(1rem,4vw,1.4rem)}
+  .film-tile:before {background:linear-gradient(to top,#020811ef,#0208119c 28%,transparent 60%)}
+  .kit-intro {gap:7px 16px}
+  .product-watch {gap:7px}
+  .film-player .modal-head {padding:8px 8px 8px 16px;gap:10px}
+  .film-player .modal-head h2 {font-size:1rem}
+  .film-notes {padding:14px 16px;display:block}
+  .film-link {margin-top:5px}
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .film-player video {max-height:calc(96dvh - 60px)}
+}
